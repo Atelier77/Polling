@@ -172,3 +172,37 @@ class TestPollEndpoints:
         assert get_response.status_code in [404, 410], (
             f"Expected 404/410 after delete, got {get_response.status_code}"
         )
+
+    async def test_delete_poll_moderator_success(self, moderator_client: AsyncClient):
+        poll = await moderator_client.post("/api/polls/", json={
+            "title": "Poll for delete by moderator",
+            "description": "desc desc desc",
+            "end_date": "2027-12-31T23:59:59Z",
+            "options": [{"text": "A"}, {"text": "B"}],
+        })
+        assert poll.status_code == 201
+        poll_id = poll.json()["id"]
+
+        deleted = await moderator_client.delete(f"/api/polls/{poll_id}")
+        assert deleted.status_code == 204
+
+        listing = await moderator_client.get("/api/polls/")
+        assert poll_id not in [p["id"] for p in listing.json()["items"]]
+
+        fetch = await moderator_client.get(f"/api/polls/{poll_id}")
+        assert fetch.status_code == 410
+
+    async def test_delete_poll_student_forbidden(self, authenticated_client: AsyncClient, admin_client: AsyncClient):
+        poll = await admin_client.post("/api/polls/", json={
+            "title": "Poll owned by admin",
+            "description": "desc desc desc",
+            "end_date": "2027-12-31T23:59:59Z",
+            "options": [{"text": "A"}, {"text": "B"}],
+        })
+        poll_id = poll.json()["id"]
+
+        forbidden = await authenticated_client.delete(f"/api/polls/{poll_id}")
+        assert forbidden.status_code == 403
+
+        still = await admin_client.get(f"/api/polls/{poll_id}")
+        assert still.status_code == 200

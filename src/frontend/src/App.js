@@ -81,9 +81,7 @@ function App() {
         setUserRole(result.role || null);
         
         await DataService.syncPendingVotes();
-        
-        window.location.href = '/dashboard';
-        
+                
       } else {
         console.warn('App: Login failed:', result.error);
       }

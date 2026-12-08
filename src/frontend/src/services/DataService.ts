@@ -374,6 +374,31 @@ async getPollResults(pollId: number): Promise<any> {
     }
   },
 
+
+  async deletePoll(pollId: number): Promise<void> {
+    const token = localStorage.getItem('access_token');
+    
+    if (!token) {
+      throw new Error('Пользователь не авторизован');
+    }
+
+    const response = await fetch(`/api/polls/${pollId}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Accept': '*/*',
+      },
+    });
+
+    if (response.status === 204) {
+      return;
+    }
+
+    const error = new Error('Не удалось удалить опрос');
+    (error as any).response = response;
+    throw error;
+  },
+
   async checkVote(pollId: number): Promise<{ has_voted: boolean; poll_id: number }> {
     try {
       return await this.request(`/api/votes/check/${pollId}`); 
@@ -513,11 +538,7 @@ async uploadFile(
   if (xhr.status >= 200 && xhr.status < 300) {
     try {
       const response = JSON.parse(xhr.responseText);
-      // Бэкенд возвращает объект с полем success и всеми данными файла
-      // Нам нужно передать дальше чистый объект файла.
-      // Если бэкенд возвращает { success: true, file_id: 1, ... }, 
-      // то мы просто убираем success или оставляем как есть, 
-      // главное чтобы file_id был на верхнем уровне.
+    
       resolve({ 
         success: true, 
         file: response as FileInfo 

@@ -190,7 +190,7 @@ export const AuthService = {
         password: password
       };
       
-      console.log('🔍 Request body:', {
+      console.log('Request body:', {
         student_id: requestBody.student_id,
         password: requestBody.password ? '***' + requestBody.password.slice(-3) : 'MISSING'
       });
@@ -368,9 +368,6 @@ export const AuthService = {
     
     console.log('AuthService.logout: localStorage cleared');
     
-    // if (window.location.pathname !== '/login') {
-    //   window.location.href = '/login';
-    // }
   },
   
   getUserRole(): UserRole {
