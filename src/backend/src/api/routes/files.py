@@ -21,14 +21,7 @@ router = APIRouter(tags=["Files"])
 
 
 @router.post("/upload", response_model=FileUploadResponse)
-async def upload_file(
-    db: DatabaseDep,
-    current_user: CurrentUser,
-    file: UploadFile = File(...),
-    entity_type: str = Form(...),
-    entity_id: int = Form(...),
-    category: str = Form("attachment"),
-):
+async def upload_file(db: DatabaseDep, current_user: CurrentUser, file: UploadFile = File(...), entity_type: str = Form(...), entity_id: int = Form(...), category: str = Form("attachment")):
     """
     Загрузка файла и привязка к сущности.
 
@@ -40,9 +33,7 @@ async def upload_file(
     """
     try:
         if not current_user:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED, detail="Требуется авторизация"
-            )
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Требуется авторизация")
 
         valid_entity_types = ["poll", "user", "option"]
         if entity_type not in valid_entity_types:
@@ -60,7 +51,7 @@ async def upload_file(
             entity_type=entity_type,
             entity_id=entity_id,
             category=category,
-            uploaded_by=current_user.get("student_id") or str(current_user.get("id")),
+            uploaded_by=current_user.get("student_id"),
         )
 
         file_meta = FileMetadata(
@@ -102,19 +93,11 @@ async def get_file_info(file_id: int, db: DatabaseDep, current_user: CurrentUser
     try:
         file_meta = await db.get(FileMetadata, file_id)
         if not file_meta:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND, detail="Файл не найден"
-            )
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Файл не найден")
 
-        if (
-            file_meta.uploaded_by != current_user.get("student_id")
-            and current_user.get("role") != "admin"
-        ):
+        if (file_meta.uploaded_by != current_user.get("student_id") and current_user.get("role") != "admin"):
             if file_meta.category not in ["banner", "avatar"]:
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail="Недостаточно прав для просмотра этого файла",
-                )
+                raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Недостаточно прав для просмотра этого файла")
 
         file_service = FileService()
         current_url = file_service.get_download_url(file_meta.file_key)
@@ -197,18 +180,10 @@ async def delete_file(file_id: int, db: DatabaseDep, current_user: CurrentUser):
     try:
         file_meta = await db.get(FileMetadata, file_id)
         if not file_meta:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND, detail="Файл не найден"
-            )
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Файл не найден")
 
-        if (
-            file_meta.uploaded_by != current_user.get("student_id")
-            and current_user.get("role") != "admin"
-        ):
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Недостаточно прав для удаления",
-            )
+        if (current_user.get("role") != "admin"):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Недостаточно прав для удаления")
 
         file_service = FileService()
         deleted = await file_service.delete_file(file_meta.file_key)

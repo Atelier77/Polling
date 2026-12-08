@@ -63,14 +63,7 @@ class FileService:
                 f"public={settings.S3_PUBLIC_URL}, bucket={self.bucket_name}"
             )
 
-    async def upload_file(
-        self,
-        file: UploadFile,
-        entity_type: str,
-        entity_id: int,
-        category: str,
-        uploaded_by: str,
-    ) -> Dict[str, Any]:
+    async def upload_file(self, file: UploadFile, entity_type: str, entity_id: int, category: str, uploaded_by: str) -> Dict[str, Any]:
         """
         Загрузка файла в хранилище.
 
