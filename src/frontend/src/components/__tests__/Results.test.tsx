@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { rest } from 'msw';
 import { server } from '../../../tests/mocks/server';
 import Results from '../Results';
+import { API_BASE_URL } from '../../services/apiConfig';
 
 describe('Results Component', () => {
   const mockResults = {
@@ -65,7 +66,7 @@ describe('Results Component', () => {
 
   it('handles API error gracefully', async () => {
     server.use(
-      rest.get('http://localhost:8000/api/polls/:pollId/results', (req, res, ctx) => {
+      rest.get(`${API_BASE_URL}/api/polls/:pollId/results`, (req, res, ctx) => {
         return res(
           ctx.status(500),
           ctx.json({ success: false, error: 'Ошибка сервера' })

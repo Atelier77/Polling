@@ -120,3 +120,10 @@ docker compose up --build
 ```bash
 docker compose run --build --rm -T tests
 ```
+
+### Запуск при ошибке создания тестовой БД
+```bash
+docker compose down -v
+docker compose up -d postgres
+docker compose run --build --rm -T tests
+```

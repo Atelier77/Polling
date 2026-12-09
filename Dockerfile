@@ -40,19 +40,28 @@ EXPOSE 80
 
 CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]
 
-FROM python:3.11-slim AS tests
+FROM node:18-slim AS tests
 
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 python3-pip python3-venv \
     libpq-dev gcc \
     && rm -rf /var/lib/apt/lists/*
 
-COPY --from=backend-deps /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
-COPY --from=backend-deps /usr/local/bin /usr/local/bin
+COPY src/backend/requirements.txt ./backend-requirements.txt
+RUN pip3 install --no-cache-dir --break-system-packages -r backend-requirements.txt
+
+COPY src/frontend/package*.json ./frontend/
+RUN cd frontend && npm ci
 
 COPY src/backend/src/ ./src/
 COPY src/backend/tests/ ./tests/
 COPY src/backend/pytest.ini ./pytest.ini
 
-CMD ["python", "-m", "pytest", "tests/", "-v", "--tb=short"]
+COPY src/frontend/ ./frontend/
+
+COPY scripts/run-tests.sh /app/scripts/run-tests.sh
+RUN chmod +x /app/scripts/run-tests.sh
+
+CMD ["/app/scripts/run-tests.sh"]

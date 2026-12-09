@@ -2,7 +2,7 @@ import { AuthService } from './AuthService';
 import {FileInfo} from '../types/file';
 import {FileStorageConfig, DEFAULT_FILE_CONFIG} from '../types/fileConfig';
 
-const API_BASE_URL = 'http://localhost:8000'; 
+import { API_BASE_URL } from './apiConfig';
 
 const STORAGE_KEYS = {
   POLLS_CACHE: 'polls_cache',
@@ -252,7 +252,7 @@ async getPolls(queryString: string = ''): Promise<any> {
   console.log('DataService: token exists:', !!token);
   
   try {
-    const response = await fetch(`http://localhost:8000/api/polls/${queryString ? '?' + queryString : ''}`, {
+    const response = await fetch(`${API_BASE_URL}/api/polls/${queryString ? '?' + queryString : ''}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',

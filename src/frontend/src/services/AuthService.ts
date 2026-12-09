@@ -1,4 +1,5 @@
 import { DataService } from './DataService';
+import { API_BASE_URL } from './apiConfig';
 
 const USE_FAKE_TOKENS = false;
 
@@ -99,7 +100,7 @@ export const AuthService = {
         faculty
       });
       
-      const response = await fetch('http://localhost:8000/api/auth/register', {
+      const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -195,7 +196,7 @@ export const AuthService = {
         password: requestBody.password ? '***' + requestBody.password.slice(-3) : 'MISSING'
       });
       
-      const response = await fetch('http://localhost:8000/api/auth/login', {
+      const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

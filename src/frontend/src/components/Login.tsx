@@ -68,7 +68,7 @@ const Login = ({ onLogin }: LoginProps) => {
               type="text"
               value={studentId}
               onChange={(e) => setStudentId(e.target.value)}
-              placeholder="Например: 777"
+              placeholder="Введите номер"
               disabled={loading}
             />
           </div>

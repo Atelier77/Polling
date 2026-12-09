@@ -18,8 +18,8 @@
 
 | Требование и сценарий | Исходные данные и действие | Ожидаемый результат | Фактический результат |
 |:---|:---|:---|:---|
-| FR-1 / US-1 (успех) | Студент с ID "1917" регистрируется через `POST /api/auth/register` с валидным паролем | HTTP 201, в БД появляется запись пользователя, возвращается JWT-токен | ✅ 201, пользователь создан, токен получен (тест: `test_register_success`) |
-| FR-1 / US-1-Error (дубликат) | Повторная регистрация с тем же student_id | HTTP 409 Conflict, сообщение "Пользователь уже существует" | ✅ 409, дубликат отклонён (тест: `test_register_duplicate`) |
+| FR-1 / US-1 (успех) | Студент с ID "1917" регистрируется через `POST /api/auth/register` с валидным паролем | HTTP 201, в БД появляется запись пользователя, возвращается JWT-токен | 201, пользователь создан, токен получен (тест: `test_register_success`) |
+| FR-1 / US-1-Error (дубликат) | Повторная регистрация с тем же student_id | HTTP 409 Conflict, сообщение "Пользователь уже существует" | 409, дубликат отклонён (тест: `test_register_duplicate`) |
 
 **Автоматический тест:**
 ```bash
@@ -27,4 +27,50 @@ cd src/backend
 python -m pytest tests/integration/test_auth_endpoints.py::TestAuthEndpoints::test_register_success -v
 python -m pytest tests/integration/test_auth_endpoints.py::TestAuthEndpoints::test_register_duplicate -v
 ```
+### FR-2: Аутентификация (вход/выход)
 
+| Требование и сценарий | Исходные данные и действие | Ожидаемый результат | Фактический результат |
+|:---|:---|:---|:---|
+| FR-2 / US-1 (успешный вход) | Зарегистрированный пользователь входит через `POST /api/auth/login` с валидными данными | HTTP 200, возвращаются access и refresh токены | 200, токены получены (тест: `test_login_success`) |
+| FR-2 / US-1-Error (неверный пароль) | Вход с неверным паролем | HTTP 401 Unauthorized | 401, доступ запрещён (тест: `test_login_wrong_password`) |
+| FR-2 / Обновление токена | Отправка валидного refresh токена на POST /api/auth/refresh | HTTP 200, новый access токен | 200, токен обновлён (тест: `test_refresh_token_success`) |
+| FR-2 / Выход | Отправка access токена на POST /api/auth/logout | HTTP 204, токен аннулирован | 204, сессия завершена |
+
+```bash
+python -m pytest tests/integration/test_auth_endpoints.py -v -k "login or refresh"
+```
+
+### FR-3: Создание опроса
+
+| Требование и сценарий | Исходные данные и действие | Ожидаемый результат | Фактический результат |
+|:---|:---|:---|:---|
+| FR-3 / US-1 (успех) | Админ создаёт опрос через `POST /api/polls/` с валидными данными (заголовок, описание, 2+ варианта, дата в будущем) | HTTP 201, опрос появляется в списке `GET /api/polls/` | 201, опрос создан (тест: `test_create_poll_admin_success`) |
+| FR-3 / US-1-Error (валидация) | Создание опроса с 1 вариантом ответа | HTTP 422 Unprocessable Entity | 422, валидация отклоняет (тест: `test_create_poll_min_options`) |
+| FR-3 / US-1-Error (права) | Обычный пользователь пытается создать опрос | HTTP 403 Forbidden | 403, доступ запрещён (тест: `test_create_poll_user_forbidden`) |
+
+```bash
+python -m pytest tests/integration/test_poll_endpoints.py -v -k "create"
+```
+
+### FR-5: Голосование в опросе
+
+| Требование и сценарий | Исходные данные и действие | Ожидаемый результат | Фактический результат |
+|:---|:---|:---|:---|
+| FR-5 / US-2 (успех) | Студент голосует в активном опросе через `POST /api/votes/` | HTTP 201, счётчик варианта увеличивается, повторный голос блокируется | 201, голос учтён (тест: `test_vote_success`) |
+| FR-5 / US-2-Error (дубликат) | Повторное голосование в том же опросе | HTTP 409 Conflict | 409, дубликат отклонён (тест: `test_vote_duplicate_forbidden`) |
+| FR-5 / Просмотр результатов | Студент запрашивает результаты через `GET /api/polls/{id}/results` | HTTP 200, возвращаются проценты голосов | 200, результаты получены (тест: `test_get_results`) |
+
+```bash
+python -m pytest tests/integration/test_vote_endpoints.py -v
+```
+
+### FR-6: Удаление опроса (администратор)
+
+| Требование и сценарий | Исходные данные и действие | Ожидаемый результат | Фактический результат |
+|:---|:---|:---|:---|
+| FR-6 / US-3 (успех) | Админ удаляет опрос через `DELETE /api/polls/{id}` | HTTP 204, опрос исчезает из списка, `GET /api/polls/{id}` возвращает 410 Gone | 204, soft delete работает (тест: `test_delete_poll_admin`) |
+| FR-6 / US-3-Error (права) | Обычный пользователь пытается удалить опрос | HTTP 403 Forbidden, опрос остаётся в списке | ✅ 403, доступ запрещён (тест: `test_delete_poll_student_forbidden`) |
+
+```bash
+python -m pytest tests/integration/test_poll_endpoints.py -v -k "delete"
+```

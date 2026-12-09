@@ -8,6 +8,8 @@ import { PollFilters, FilterState } from './PollFilters';
 import { Pagination } from './Pagination';
 import { SEO } from './SEO';
 import './Dashboard.css';
+import { useCallback } from 'react';
+
 
 export interface Poll {
   id: number;
@@ -121,12 +123,8 @@ const Dashboard = ({ user, userRole, onLogout, adminView }: DashboardProps) => {
       navigate(`?${queryString}`, { replace: true });
     }
   }, [filters, navigate, location.search]);
-  
-  useEffect(() => {
-    loadPolls();
-  }, [filters]);
 
-  const loadPolls = async () => {
+  const loadPolls = useCallback(async () => {
     console.log('loadPolls: STARTED');
     
     try {
@@ -172,7 +170,11 @@ const Dashboard = ({ user, userRole, onLogout, adminView }: DashboardProps) => {
       setLoading(false);
       console.log('loadPolls: finally block executed, loading=false');
     }
-  };
+  }, [filters.search, filters.status, filters.sortBy, filters.sortOrder, filters.page, filters.limit]); 
+
+  useEffect(() => {
+    loadPolls();
+  }, [loadPolls]);
 
   const handlePollClick = (pollId: number) => {
     const hasVoted = DataService.hasVotedLocally(pollId);
