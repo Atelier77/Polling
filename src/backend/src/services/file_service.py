@@ -15,15 +15,7 @@ logger = logging.getLogger(__name__)
 
 
 class FileService:
-    """
-    Сервис для работы с файловым хранилищем.
-    Поддерживает:
-    - Локальное хранилище (для разработки)
-    - S3-совместимое хранилище (MinIO, AWS S3, etc.)
-    """
-
     def __init__(self):
-        """Инициализация сервиса"""
         self.use_local = settings.USE_LOCAL_STORAGE
         self.local_path = Path(settings.LOCAL_STORAGE_PATH)
 
@@ -51,13 +43,23 @@ class FileService:
                 region_name=settings.S3_REGION,
                 config=boto_config,
             )
+
+            self.public_s3_client = boto3.client(
+                "s3",
+                endpoint_url=settings.S3_PUBLIC_URL,
+                aws_access_key_id=settings.S3_ACCESS_KEY,
+                aws_secret_access_key=settings.S3_SECRET_KEY,
+                region_name=settings.S3_REGION,
+                config=boto_config,
+            )
+
             self.bucket_name = settings.S3_BUCKET_NAME
             self.public_bucket = settings.S3_PUBLIC_BUCKET
             self.url_expiry = settings.S3_URL_EXPIRY_SECONDS
 
             logger.info(
-                f"S3 client initialized: endpoint={settings.S3_ENDPOINT_URL}, "
-                f"bucket={self.bucket_name}, public={self.public_bucket}"
+                f"S3 clients initialized: internal={settings.S3_ENDPOINT_URL}, "
+                f"public={settings.S3_PUBLIC_URL}, bucket={self.bucket_name}"
             )
 
     async def upload_file(
@@ -222,9 +224,9 @@ class FileService:
             logger.info(f"File uploaded to S3: {file_key}")
 
             if self.public_bucket:
-                file_url = f"{settings.S3_ENDPOINT_URL}/{self.bucket_name}/{file_key}"
+                file_url = f"{settings.S3_PUBLIC_URL}/{self.bucket_name}/{file_key}"
             else:
-                file_url = self.s3_client.generate_presigned_url(
+                file_url = self.public_s3_client.generate_presigned_url(
                     "get_object",
                     Params={"Bucket": self.bucket_name, "Key": file_key},
                     ExpiresIn=self.url_expiry,
@@ -309,16 +311,15 @@ class FileService:
         expiry = expires_in or self.url_expiry
 
         if self.public_bucket:
-            return f"{settings.S3_ENDPOINT_URL}/{self.bucket_name}/{file_key}"
+            return f"{settings.S3_PUBLIC_URL}/{self.bucket_name}/{file_key}"
         else:
             try:
-                url = self.s3_client.generate_presigned_url(
+                return self.public_s3_client.generate_presigned_url(
                     "get_object",
                     Params={"Bucket": self.bucket_name, "Key": file_key},
                     ExpiresIn=expiry,
                     HttpMethod="GET",
                 )
-                return url
             except ClientError as e:
                 logger.error(f"Error generating pre-signed URL: {str(e)}")
                 raise

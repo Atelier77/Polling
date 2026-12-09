@@ -53,13 +53,10 @@ async def get_current_user(
 
 
 def require_role(allowed_roles: List[UserRole]):
-    """
-    Factory для создания dependency проверки роли
-    """
-
     async def role_checker(
         current_user: Annotated[dict, Depends(get_current_user)],
     ) -> dict:
+
         if current_user["role"] not in [
             r.value if hasattr(r, "value") else str(r) for r in allowed_roles
         ]:

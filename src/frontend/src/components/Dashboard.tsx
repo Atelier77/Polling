@@ -76,6 +76,9 @@ const Dashboard = ({ user, userRole, onLogout, adminView }: DashboardProps) => {
   const [currentPollTitle, setCurrentPollTitle] = useState<string>('');
   const [currentBannerUrl, setCurrentBannerUrl] = useState<string | null>(null);
 
+  const[pollToDelete, setPollToDelete] = useState<Poll | null>(null);
+  const[deleteError, setDeleteError] = useState<string | null>(null);
+
   const isAdmin = (userRole?.toLowerCase() === USER_ROLES.ADMIN) || adminView;
 
   useEffect(() => {
@@ -112,7 +115,7 @@ const Dashboard = ({ user, userRole, onLogout, adminView }: DashboardProps) => {
     if (filters.faculty) params.set('faculty', filters.faculty);
     
     const queryString = params.toString();
-    const currentQuery = location.search;
+    const currentQuery = location.search.replace(/^\?/, '');
     
     if (queryString !== currentQuery) {
       navigate(`?${queryString}`, { replace: true });
@@ -262,6 +265,35 @@ const Dashboard = ({ user, userRole, onLogout, adminView }: DashboardProps) => {
     setCurrentBannerUrl(poll?.banner_url || null);
     
     setShowBannerModal(true);
+  };
+
+  const handleDeleteClick = (poll: Poll) => {
+    setPollToDelete(poll);
+    setDeleteError(null);
+  };
+
+  const confirmDelete = async () => {
+    if (!pollToDelete) return;
+    
+    try {
+      await DataService.deletePoll(pollToDelete.id);
+      
+      setPollToDelete(null);
+      await loadPolls();
+    } catch (err: any) {
+
+      const status = err?.response?.status;
+      
+      if (status === 403) {
+        setDeleteError('Доступ запрещён: недостаточно прав');
+      } else if (status === 404) {
+        setDeleteError('Опрос не найден');
+      } else if (status === 410) {
+        setDeleteError('Опрос уже был удалён');
+      } else {
+        setDeleteError(err?.message || 'Не удалось удалить опрос');
+      }
+    }
   };
 
   const handleBannerUploaded = () => {
@@ -436,6 +468,31 @@ return (
                         hasVoted ? 'Посмотреть результаты' : 'Участвовать в опросе'}
                     </button>
                   </div>
+
+                  {isAdmin && (
+                    <div className="poll-actions-admin" style={{ marginTop: '12px', borderTop: '1px solid #eee', paddingTop: '12px' }}>
+                      <button 
+                        className="delete-poll-btn"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteClick(poll);
+                        }}
+                        aria-label={`Удалить опрос ${poll.title}`}
+                        style={{
+                          background: '#dc3545',
+                          color: 'white',
+                          border: 'none',
+                          padding: '8px 16px',
+                          borderRadius: '4px',
+                          cursor: 'pointer',
+                          fontSize: '14px',
+                        }}
+                      >
+                        <i className="fas fa-trash" aria-hidden="true"></i>
+                        {' '}Удалить
+                      </button>
+                    </div>
+                  )}
                 </article>
               );
             })}
@@ -471,6 +528,95 @@ return (
             onBannerUploaded={handleBannerUploaded}
             onBack={() => setShowBannerModal(false)}
           />
+        </div>
+      </div>
+    )}
+
+    {pollToDelete && (
+      <div 
+        className="modal-overlay" 
+        onClick={() => setPollToDelete(null)}
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0, 0, 0, 0.5)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000,
+        }}
+      >
+        <div 
+          className="modal-content"
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            background: 'white',
+            padding: '24px',
+            borderRadius: '8px',
+            maxWidth: '420px',
+            width: '90%',
+          }}
+        >
+          <h3 style={{ marginTop: 0 }}>Удалить опрос?</h3>
+          
+          <p>
+            Опрос <b>{pollToDelete.title}</b> будет скрыт из ленты. 
+            Действие необратимо.
+          </p>
+          
+          {deleteError && (
+            <div 
+              className="error-alert"
+              style={{
+                background: '#ffebee',
+                color: '#c62828',
+                padding: '12px',
+                borderRadius: '4px',
+                marginBottom: '16px',
+              }}
+            >
+              <i className="fas fa-exclamation-circle"></i>
+              {' '}{deleteError}
+            </div>
+          )}
+          
+          <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
+            <button
+              className="btn-secondary"
+              onClick={() => {
+                setPollToDelete(null);
+                setDeleteError(null);
+              }}
+              style={{
+                background: '#6c757d',
+                color: 'white',
+                border: 'none',
+                padding: '8px 16px',
+                borderRadius: '4px',
+                cursor: 'pointer',
+              }}
+            >
+              Отмена
+            </button>
+            
+            <button
+              className="btn-danger"
+              onClick={confirmDelete}
+              style={{
+                background: '#dc3545',
+                color: 'white',
+                border: 'none',
+                padding: '8px 16px',
+                borderRadius: '4px',
+                cursor: 'pointer',
+              }}
+            >
+              Удалить
+            </button>
+          </div>
         </div>
       </div>
     )}

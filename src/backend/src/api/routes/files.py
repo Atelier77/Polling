@@ -60,7 +60,7 @@ async def upload_file(
             entity_type=entity_type,
             entity_id=entity_id,
             category=category,
-            uploaded_by=current_user.get("student_id") or str(current_user.get("id")),
+            uploaded_by=current_user.get("student_id"),
         )
 
         file_meta = FileMetadata(
@@ -201,10 +201,7 @@ async def delete_file(file_id: int, db: DatabaseDep, current_user: CurrentUser):
                 status_code=status.HTTP_404_NOT_FOUND, detail="Файл не найден"
             )
 
-        if (
-            file_meta.uploaded_by != current_user.get("student_id")
-            and current_user.get("role") != "admin"
-        ):
+        if current_user.get("role") != "admin":
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Недостаточно прав для удаления",

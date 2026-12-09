@@ -379,7 +379,7 @@ async def delete_poll(poll_id: int, db: DatabaseDep, admin_id: CurrentAdmin):
         raise HTTPException(status_code=404, detail="Опрос не найден")
 
     if poll.is_deleted:
-        return Response(status_code=204)
+        return Response(status_code=410)
 
     # Защита от удаления опросов с голосами
     # votes_count = await db.execute(
