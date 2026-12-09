@@ -173,14 +173,18 @@ class TestPollEndpoints:
             f"Expected 404/410 after delete, got {get_response.status_code}"
         )
 
-
-    async def test_delete_poll_student_forbidden(self, authenticated_client: AsyncClient, admin_client: AsyncClient):
-        poll = await admin_client.post("/api/polls/", json={
-            "title": "Poll owned by admin",
-            "description": "desc desc desc",
-            "end_date": "2027-12-31T23:59:59Z",
-            "options": [{"text": "A"}, {"text": "B"}],
-        })
+    async def test_delete_poll_student_forbidden(
+        self, authenticated_client: AsyncClient, admin_client: AsyncClient
+    ):
+        poll = await admin_client.post(
+            "/api/polls/",
+            json={
+                "title": "Poll owned by admin",
+                "description": "desc desc desc",
+                "end_date": "2027-12-31T23:59:59Z",
+                "options": [{"text": "A"}, {"text": "B"}],
+            },
+        )
         poll_id = poll.json()["id"]
 
         forbidden = await authenticated_client.delete(f"/api/polls/{poll_id}")

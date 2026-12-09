@@ -77,52 +77,74 @@ async def client(test_session) -> AsyncGenerator[AsyncClient, None]:
 
 
 @pytest_asyncio.fixture(scope="function")
-async def authenticated_client(test_session, test_user_data) -> AsyncGenerator[AsyncClient, None]:
-    
+async def authenticated_client(
+    test_session, test_user_data
+) -> AsyncGenerator[AsyncClient, None]:
+
     async def override_get_db():
         yield test_session
-    
+
     app.dependency_overrides[get_db] = override_get_db
-    
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test", timeout=30.0, follow_redirects=True) as ac:
+
+    async with AsyncClient(
+        transport=ASGITransport(app=app),
+        base_url="http://test",
+        timeout=30.0,
+        follow_redirects=True,
+    ) as ac:
         reg = await ac.post("/api/auth/register", json=test_user_data)
         reg_data = reg.json()
-        
-        if "data" in reg_data and isinstance(reg_data["data"], dict) and "access_token" in reg_data["data"]:
+
+        if (
+            "data" in reg_data
+            and isinstance(reg_data["data"], dict)
+            and "access_token" in reg_data["data"]
+        ):
             token = reg_data["data"]["access_token"]
         elif "access_token" in reg_data:
             token = reg_data["access_token"]
         else:
             pytest.fail(f"access_token not found in response: {reg_data}")
-        
+
         ac.headers["Authorization"] = f"Bearer {token}"
         yield ac
-    
+
     app.dependency_overrides.clear()
 
 
 @pytest_asyncio.fixture(scope="function")
-async def admin_client(test_session, test_admin_data) -> AsyncGenerator[AsyncClient, None]:
-    
+async def admin_client(
+    test_session, test_admin_data
+) -> AsyncGenerator[AsyncClient, None]:
+
     async def override_get_db():
         yield test_session
-    
+
     app.dependency_overrides[get_db] = override_get_db
-    
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test", timeout=30.0, follow_redirects=True) as ac:
+
+    async with AsyncClient(
+        transport=ASGITransport(app=app),
+        base_url="http://test",
+        timeout=30.0,
+        follow_redirects=True,
+    ) as ac:
         reg = await ac.post("/api/auth/register", json=test_admin_data)
         reg_data = reg.json()
-        
-        if "data" in reg_data and isinstance(reg_data["data"], dict) and "access_token" in reg_data["data"]:
+
+        if (
+            "data" in reg_data
+            and isinstance(reg_data["data"], dict)
+            and "access_token" in reg_data["data"]
+        ):
             token = reg_data["data"]["access_token"]
         elif "access_token" in reg_data:
             token = reg_data["access_token"]
         else:
             pytest.fail(f"access_token not found in response: {reg_data}")
-        
+
         ac.headers["Authorization"] = f"Bearer {token}"
         yield ac
-    
+
     app.dependency_overrides.clear()
 
 
