@@ -117,7 +117,9 @@ async def get_polls(
 
 
 @router.post("/", response_model=PollResponse, status_code=status.HTTP_201_CREATED)
-async def create_new_poll(poll_data: PollCreate, db: DatabaseDep, admin_id: CurrentAdmin):
+async def create_new_poll(
+    poll_data: PollCreate, db: DatabaseDep, admin_id: CurrentAdmin
+):
     try:
         if not poll_data.title or not isinstance(poll_data.title, str):
             raise HTTPException(400, "Заголовок обязателен")
