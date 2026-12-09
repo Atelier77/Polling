@@ -111,7 +111,6 @@ const Landing = () => {
               </Link>
             </div>
             <div className="hero-trust">
-              <span><i className="fas fa-check-circle"></i> Без регистрации для голосования</span>
               <span><i className="fas fa-check-circle"></i> Мгновенные результаты</span>
               <span><i className="fas fa-check-circle"></i> Полная анонимность</span>
             </div>

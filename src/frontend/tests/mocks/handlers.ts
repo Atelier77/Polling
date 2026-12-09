@@ -1,14 +1,9 @@
-// tests/mocks/handlers.ts
-
 import { rest } from 'msw';
 
-const API_BASE_URL = 'http://localhost:8000';
+import { API_BASE_URL } from '../../src/services/apiConfig';
 
 export const handlers = [
-  // =============================================================================
-  // 🔹 AUTH
-  // =============================================================================
-  
+
   rest.post(`${API_BASE_URL}/api/auth/register`, (req, res, ctx) => {
     return res(
       ctx.status(201),
@@ -34,7 +29,6 @@ export const handlers = [
   rest.post(`${API_BASE_URL}/api/auth/login`, (req, res, ctx) => {
     const { student_id, password } = req.body as { student_id: string; password: string };
     
-    // ✅ Имитация ошибки при неверных данных
     if (student_id === 'INVALID' || password === 'wrong') {
       return res(
         ctx.status(401),
@@ -45,7 +39,6 @@ export const handlers = [
       );
     }
     
-    // ✅ Успешный логин
     return res(
       ctx.json({
         success: true,
@@ -86,12 +79,7 @@ export const handlers = [
     );
   }),
 
-  // =============================================================================
-  // 🔹 POLLS
-  // =============================================================================
-  
   rest.get(`${API_BASE_URL}/api/polls`, (req, res, ctx) => {
-    // ✅ Поддержка пагинации и параметров
     const page = req.url.searchParams.get('page') || '1';
     const limit = req.url.searchParams.get('limit') || '10';
     
@@ -208,10 +196,6 @@ export const handlers = [
     return res(ctx.status(204));
   }),
 
-  // =============================================================================
-  // 🔹 VOTES
-  // =============================================================================
-  
   rest.post(`${API_BASE_URL}/api/votes`, (req, res, ctx) => {
     const { poll_id, option_id } = req.body as { poll_id: number; option_id: number };
     
@@ -240,10 +224,6 @@ export const handlers = [
     );
   }),
 
-  // =============================================================================
-  // 🔹 WEATHER
-  // =============================================================================
-  
   rest.get(`${API_BASE_URL}/api/weather/current`, (req, res, ctx) => {
     const city = req.url.searchParams.get('city') || 'Moscow';
     
@@ -264,10 +244,6 @@ export const handlers = [
     );
   }),
 
-  // =============================================================================
-  // 🔹 FILES
-  // =============================================================================
-  
   rest.put(`${API_BASE_URL}/api/polls/:pollId/banner`, (req, res, ctx) => {
     const { pollId } = req.params;
     

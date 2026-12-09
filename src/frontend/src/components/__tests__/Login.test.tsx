@@ -12,7 +12,7 @@ describe('Login Component', () => {
       </MemoryRouter>
     );
     
-    expect(screen.getByPlaceholderText(/например: 777/i)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/введите номер/i)).toBeInTheDocument();
     expect(screen.getByPlaceholderText(/введите пароль/i)).toBeInTheDocument();
   });
 
@@ -32,7 +32,7 @@ describe('Login Component', () => {
       </MemoryRouter>
     );
     
-    fireEvent.change(screen.getByPlaceholderText(/например: 777/i), { 
+    fireEvent.change(screen.getByPlaceholderText(/введите номер/i), { 
       target: { value: 'INVALID' } 
     });
     fireEvent.change(screen.getByPlaceholderText(/введите пароль/i), { 
@@ -69,7 +69,7 @@ describe('Login Component', () => {
       </MemoryRouter>
     );
     
-    fireEvent.change(screen.getByPlaceholderText(/например: 777/i), { 
+    fireEvent.change(screen.getByPlaceholderText(/введите номер/i), { 
       target: { value: 'TEST123' } 
     });
     fireEvent.change(screen.getByPlaceholderText(/введите пароль/i), { 

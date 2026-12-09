@@ -16,9 +16,7 @@ async def get_current_user(
     credentials: Annotated[HTTPAuthorizationCredentials, Depends(security)],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> dict:
-    """
-    Dependency для получения текущего пользователя из access токена
-    """
+
     token_data = verify_token(credentials.credentials, expected_type="access")
 
     if not token_data:
