@@ -53,20 +53,12 @@ async def get_current_user(
 
 
 def require_role(allowed_roles: List[UserRole]):
-    """
-    Factory для создания dependency проверки роли
-    """
+    async def role_checker(current_user: Annotated[dict, Depends(get_current_user)]) -> dict:
 
-    async def role_checker(
-        current_user: Annotated[dict, Depends(get_current_user)],
-    ) -> dict:
         if current_user["role"] not in [
             r.value if hasattr(r, "value") else str(r) for r in allowed_roles
         ]:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail=f"Недостаточно прав. Требуется одна из ролей: {[r.value if hasattr(r, 'value') else str(r) for r in allowed_roles]}",
-            )
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=f"Недостаточно прав. Требуется одна из ролей: {[r.value if hasattr(r, 'value') else str(r) for r in allowed_roles]}")
         return current_user
 
     return role_checker
@@ -76,9 +68,7 @@ def require_role(allowed_roles: List[UserRole]):
 DatabaseDep = Annotated[AsyncSession, Depends(get_db)]
 CurrentUser = Annotated[dict, Depends(get_current_user)]
 CurrentAdmin = Annotated[dict, Depends(require_role([UserRole.ADMIN]))]
-CurrentUserOrAdmin = Annotated[
-    dict, Depends(require_role([UserRole.USER, UserRole.ADMIN]))
-]
+CurrentUserOrAdmin = Annotated[dict, Depends(require_role([UserRole.USER, UserRole.ADMIN]))]
 
 # async def get_current_admin(
 #     student_id: Annotated[str, Depends(get_current_user)],
