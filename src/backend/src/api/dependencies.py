@@ -12,13 +12,8 @@ from datetime import datetime
 security = HTTPBearer()
 
 
-async def get_current_user(
-    credentials: Annotated[HTTPAuthorizationCredentials, Depends(security)],
-    db: Annotated[AsyncSession, Depends(get_db)],
-) -> dict:
-    """
-    Dependency для получения текущего пользователя из access токена
-    """
+async def get_current_user(credentials: Annotated[HTTPAuthorizationCredentials, Depends(security)], db: Annotated[AsyncSession, Depends(get_db)]) -> dict:
+
     token_data = verify_token(credentials.credentials, expected_type="access")
 
     if not token_data:
@@ -53,9 +48,7 @@ async def get_current_user(
 
 
 def require_role(allowed_roles: List[UserRole]):
-    async def role_checker(
-        current_user: Annotated[dict, Depends(get_current_user)],
-    ) -> dict:
+    async def role_checker( current_user: Annotated[dict, Depends(get_current_user)]) -> dict:
 
         if current_user["role"] not in [
             r.value if hasattr(r, "value") else str(r) for r in allowed_roles
